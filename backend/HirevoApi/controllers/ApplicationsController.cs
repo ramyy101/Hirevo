@@ -134,7 +134,7 @@ public class ApplicationsController : ControllerBase
         if (System.Text.Encoding.ASCII.GetString(header) != "%PDF-") return BadRequest();
         var cvUrl = Guid.NewGuid().ToString("N");
         var fileName = cvUrl + ".pdf";
-        await System.IO.File.WriteAllTextAsync(Path.Combine(Folder, cvUrl + ".owner"), Uid);
+
 
         var filePath = Path.Combine(
             uploadsFolder,
@@ -146,6 +146,8 @@ public class ApplicationsController : ControllerBase
                 FileMode.Create);
 
         await file.CopyToAsync(stream);
+        await stream.FlushAsync();
+        await System.IO.File.WriteAllTextAsync(Path.Combine(Folder, cvUrl + ".owner"), Uid);
 
 
 

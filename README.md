@@ -15,3 +15,5 @@ A recruitment app for Android built with Flutter, Firebase Authentication and an
 Run `flutter test` and `dotnet build backend/HirevoApi`. Test with two accounts and a synthetic PDF. Sign in as an employer and create a listing. As a candidate, save it, apply and check Pending. Update the decision from the employer account, then reopen Applications as the candidate.
 
 Use a fresh database. Historical rows without owner IDs need manual attribution. Uploaded files are stored under PrivateCV outside the static web root. A production deployment needs upload malware scanning, orphan cleanup, secrets management and a retention policy. Android is the primary target.
+
+Run `dotnet run --project backend/Checks` to exercise the application controllers with an isolated SQLite database and synthetic identities. It checks ownership, access to attachments, status changes, invalid uploads and deletion. This check does not contact Firebase or SQL Server.

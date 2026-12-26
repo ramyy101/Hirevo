@@ -15,6 +15,17 @@ builder.Services.AddAuthentication("Bearer").AddJwtBearer(o =>
     o.Audience = project;
     o.MapInboundClaims = false;
     o.TokenValidationParameters.ValidIssuer = issuer;
+    o.TokenValidationParameters.ValidAlgorithms = new[] { "RS256" };
+    o.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
+    {
+        OnTokenValidated = context =>
+        {
+            var subject = context.Principal?.FindFirst("sub")?.Value;
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 128 || subject.Trim() != subject)
+                context.Fail("Invalid subject");
+            return Task.CompletedTask;
+        }
+    };
 });
 builder.Services.AddAuthorization(o =>
 {
