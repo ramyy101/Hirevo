@@ -1,0 +1,48 @@
+name: Integration tests
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/database.yml']
+permissions:
+  contents: read
+jobs:
+  sqlserver:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: SQL Server integration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:ASPNETCORE_ENVIRONMENT = 'Development'
+          sqllocaldb start MSSQLLocalDB
+          dotnet tool install dotnet-ef --version 8.0.15 --tool-path "$env:RUNNER_TEMP/eftool"
+          if ($LASTEXITCODE) { throw 'EF installation failed' }
+          $env:ConnectionStrings__DefaultConnection = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;Database=HirevoChecks;TrustServerCertificate=true'
+          $env:FirebaseProject='demo-portfolio'
+          & "$env:RUNNER_TEMP/eftool/dotnet-ef.exe" database update --project backend/HirevoApi
+          if ($LASTEXITCODE) { throw 'Migration failed' }
+          dotnet run --project backend/Checks
+          if ($LASTEXITCODE) { throw 'SQLite baseline failed' }
+          $file = 'backend/Checks/Program.cs'
+          $src = Get-Content $file -Raw
+          $src = $src.Replace('UseSqlite(conn)','UseSqlServer(Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection"))')
+          $src = $src.Replace('new Job { Id = 1,','new Job {').Replace('new Application { Id = 1,','new Application {')
+          $src = $src.Replace('db.Applications.Add','db.SaveChanges(); db.Applications.Add')
+          $src = $src.Replace('Controller("other")','Controller("Candidate")')
+          Set-Content $file $src
+          dotnet run --project backend/Checks
+          if ($LASTEXITCODE) { throw 'SQL Server isolation failed' }
+          $api = Start-Process dotnet -ArgumentList 'run --project backend/HirevoApi --no-launch-profile --urls http://127.0.0.1:5047' -PassThru
+          try {
+            curl.exe -fsS --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:5047/swagger/v1/swagger.json -o swagger.json
+            if ($LASTEXITCODE) { throw 'API unavailable' }
+            $code = curl.exe -s -o NUL -w "%{http_code}" http://127.0.0.1:5047/api/Applications
+            if ($code -ne '401') { throw 'Anonymous access was not rejected' }
+          } finally { Stop-Process -Id $api.Id -ErrorAction SilentlyContinue }
