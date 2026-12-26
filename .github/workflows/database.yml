@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: SQL Server integration
+      - name: Verify SQL Server permissions and attachment handling
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
