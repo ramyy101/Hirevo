@@ -1,0 +1,1 @@
+Future<void> setupServiceLocator() async {}

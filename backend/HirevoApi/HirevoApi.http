@@ -1,0 +1,6 @@
+@HirevoApi_HostAddress = http://localhost:5047
+
+GET {{HirevoApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
