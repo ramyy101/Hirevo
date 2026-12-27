@@ -1,4 +1,8 @@
+[![Integration tests](https://github.com/ramyy101/Hirevo/actions/workflows/database.yml/badge.svg)](https://github.com/ramyy101/Hirevo/actions/workflows/database.yml)
+
 # Hirevo
+
+Hirevo is a mobile app for finding jobs and managing applications.
 
 A recruitment app for Android built with Flutter, Firebase Authentication and an ASP.NET Core 8 API backed by SQL Server. Candidates search and save jobs, attach a PDF and track applications. Employers can publish listings and update decisions from the briefcase icon.
 
