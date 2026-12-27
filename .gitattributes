@@ -1,0 +1,46 @@
+# GitHub language statistics only. These rules do not change source files or diffs.
+
+# Flutter runner and build templates. Keep custom native sources detectable.
+android/app/build.gradle.kts -linguist-detectable
+android/app/src/main/kotlin/com/example/job_finder_app/MainActivity.kt -linguist-detectable
+android/build.gradle.kts -linguist-detectable
+android/settings.gradle.kts -linguist-detectable
+ios/Runner/AppDelegate.swift -linguist-detectable
+ios/Runner/Runner-Bridging-Header.h -linguist-detectable
+ios/Runner/SceneDelegate.swift -linguist-detectable
+linux/CMakeLists.txt -linguist-detectable
+linux/flutter/CMakeLists.txt -linguist-detectable
+linux/flutter/generated_plugin_registrant.cc -linguist-detectable
+linux/flutter/generated_plugin_registrant.h -linguist-detectable
+linux/flutter/generated_plugins.cmake -linguist-detectable
+linux/runner/CMakeLists.txt -linguist-detectable
+linux/runner/main.cc -linguist-detectable
+linux/runner/my_application.cc -linguist-detectable
+linux/runner/my_application.h -linguist-detectable
+macos/Flutter/GeneratedPluginRegistrant.swift -linguist-detectable
+macos/Runner/AppDelegate.swift -linguist-detectable
+macos/Runner/MainFlutterWindow.swift -linguist-detectable
+web/index.html -linguist-detectable
+windows/CMakeLists.txt -linguist-detectable
+windows/flutter/CMakeLists.txt -linguist-detectable
+windows/flutter/generated_plugin_registrant.cc -linguist-detectable
+windows/flutter/generated_plugin_registrant.h -linguist-detectable
+windows/flutter/generated_plugins.cmake -linguist-detectable
+windows/runner/CMakeLists.txt -linguist-detectable
+windows/runner/Runner.rc -linguist-detectable
+windows/runner/flutter_window.cpp -linguist-detectable
+windows/runner/flutter_window.h -linguist-detectable
+windows/runner/main.cpp -linguist-detectable
+windows/runner/resource.h -linguist-detectable
+windows/runner/utils.cpp -linguist-detectable
+windows/runner/utils.h -linguist-detectable
+windows/runner/win32_window.cpp -linguist-detectable
+windows/runner/win32_window.h -linguist-detectable
+
+# Empty Flutter test templates. Remove these rules if native tests are added here.
+ios/RunnerTests/RunnerTests.swift -linguist-detectable
+macos/RunnerTests/RunnerTests.swift -linguist-detectable
+
+# EF Core model metadata. Keep migration operations and API code in the breakdown.
+backend/HirevoApi/Migrations/*.Designer.cs -linguist-detectable
+backend/HirevoApi/Migrations/*ModelSnapshot.cs -linguist-detectable
