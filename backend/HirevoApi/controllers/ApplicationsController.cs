@@ -30,6 +30,8 @@ public class ApplicationsController : ControllerBase
         if (a == null || !Guid.TryParseExact(a.CvFilePath, "N", out var key)) return NotFound();
         var path = Path.Combine(Folder, key.ToString("N") + ".pdf");
         if (!System.IO.File.Exists(path)) return NotFound();
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers.CacheControl = "private, no-store";
         return PhysicalFile(path, "application/pdf", "CV.pdf");
     }
     private readonly HirevoDbContext _context;
@@ -104,7 +106,7 @@ public class ApplicationsController : ControllerBase
     }
 
     [HttpPost("upload-cv")]
-    [RequestSizeLimit(10 * 1024 * 1024)]
+    [RequestSizeLimit(CvFile.MaxBytes + 65536)]
     public async Task<IActionResult> UploadCv(
         IFormFile file)
     {
@@ -123,38 +125,45 @@ public class ApplicationsController : ControllerBase
                 "Only PDF files are allowed.");
         }
 
-        var uploadsFolder = Folder;
+        if (file.Length > CvFile.MaxBytes) return BadRequest();
+        var bytes = new byte[(int)file.Length];
+        var token = HttpContext.RequestAborted;
+        await using (var input = file.OpenReadStream())
+            await input.ReadExactlyAsync(bytes, token);
 
-        Directory.CreateDirectory(uploadsFolder);
-
-        using var input = file.OpenReadStream();
-        byte[] header = new byte[5];
-        if (file.Length < 5) return BadRequest();
-        await input.ReadExactlyAsync(header);
-        if (System.Text.Encoding.ASCII.GetString(header) != "%PDF-") return BadRequest();
-        var cvUrl = Guid.NewGuid().ToString("N");
-        var fileName = cvUrl + ".pdf";
-
-
-        var filePath = Path.Combine(
-            uploadsFolder,
-            fileName);
-
-        await using var stream =
-            new FileStream(
-                filePath,
-                FileMode.Create);
-
-        await file.CopyToAsync(stream);
-        await stream.FlushAsync();
-        await System.IO.File.WriteAllTextAsync(Path.Combine(Folder, cvUrl + ".owner"), Uid);
-
-
-
-        return Ok(new
+        var scanner = Environment.GetEnvironmentVariable("HIREVO_CLAMSCAN");
+        if (!string.IsNullOrWhiteSpace(scanner))
         {
-            cvUrl
-        });
+            try
+            {
+                int status = await CvFile.ScanAsync(scanner, bytes, token);
+                if (status == 1) return BadRequest("File rejected.");
+                if (status != 0) return StatusCode(503);
+            }
+            catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception
+                or InvalidOperationException or OperationCanceledException)
+            {
+                return StatusCode(503);
+            }
+        }
+        if (!CvFile.Valid(bytes)) return BadRequest();
+
+        Directory.CreateDirectory(Folder);
+        var cvUrl = Guid.NewGuid().ToString("N");
+        var pdf = Path.Combine(Folder, cvUrl + ".pdf");
+        var owner = Path.Combine(Folder, cvUrl + ".owner");
+        try
+        {
+            await System.IO.File.WriteAllBytesAsync(pdf, bytes, token);
+            await System.IO.File.WriteAllTextAsync(owner, Uid, token);
+            return Ok(new { cvUrl });
+        }
+        catch
+        {
+            System.IO.File.Delete(owner);
+            System.IO.File.Delete(pdf);
+            throw;
+        }
     }
 
     [HttpDelete("{id:int}")]

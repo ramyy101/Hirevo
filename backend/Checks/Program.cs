@@ -36,7 +36,22 @@ var sandbox = Directory.CreateTempSubdirectory("hirevo-");
 builder.Environment.ContentRootPath = sandbox.FullName;
 try
 {
-    var bytes = System.Text.Encoding.ASCII.GetBytes("%PDF-1.4\n% synthetic fixture\n%%EOF");
+    using var writer = new UglyToad.PdfPig.Writer.PdfDocumentBuilder();
+    writer.AddPage(595, 842);
+    var bytes = writer.Build();
+    foreach (var invalid in new[] {
+        "%PDF-1.7\n%%EOF"u8.ToArray(), bytes[..^12], bytes.Concat(new byte[]{42}).ToArray()
+    })
+    {
+        using var bad = new MemoryStream(invalid);
+        Check(await owner.UploadCv(new FormFile(bad, 0, bad.Length, "file", "bad.pdf")) is BadRequestResult);
+    }
+    Environment.SetEnvironmentVariable("HIREVO_CLAMSCAN", "invalid-relative-path");
+    using (var blocked = new MemoryStream(bytes))
+        Check(await owner.UploadCv(new FormFile(blocked, 0, bytes.Length, "file", "test.pdf"))
+            is StatusCodeResult { StatusCode: 503 });
+    Environment.SetEnvironmentVariable("HIREVO_CLAMSCAN", null);
+    Check(!Directory.Exists(Path.Combine(sandbox.FullName, "PrivateCV")));
     using var pdf = new MemoryStream(bytes);
     var uploaded = await owner.UploadCv(new FormFile(pdf, 0, bytes.Length, "file", "test.pdf"));
     var payload = System.Text.Json.JsonSerializer.SerializeToElement(((OkObjectResult)uploaded).Value);

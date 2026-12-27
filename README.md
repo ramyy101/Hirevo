@@ -25,3 +25,9 @@ Run `flutter test` and `dotnet build backend/HirevoApi`. Test with two accounts 
 Use a fresh database. Historical rows without owner IDs need manual attribution. Uploaded files are stored under PrivateCV outside the static web root. A production deployment needs upload malware scanning, orphan cleanup, secrets management and a retention policy. Android is the primary target.
 
 Run `dotnet run --project backend/Checks` to exercise the application controllers with an isolated SQLite database and synthetic identities. It checks ownership, access to attachments, status changes, invalid uploads and deletion. This check does not contact Firebase or SQL Server.
+
+## CV upload policy
+
+The API accepts PDF files up to 10 MiB. It checks the PDF structure and first page, rejects encryption and embedded attachments, and stores accepted bytes outside the web root under a random ID. Downloads require ownership and disable caching.
+
+For malware screening set HIREVO_CLAMSCAN to the absolute path of a trusted local ClamAV clamscan executable with current signatures. With that setting, a positive scan rejects the file and an unavailable scanner returns HTTP 503. Without it, only document validation runs. The integration tests use synthetic files and simulate an unavailable scanner.

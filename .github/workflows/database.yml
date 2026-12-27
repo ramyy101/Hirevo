@@ -2,7 +2,7 @@ name: Integration tests
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/database.yml']
+    paths: ['.github/workflows/database.yml', 'backend/**']
 permissions:
   contents: read
 jobs:
