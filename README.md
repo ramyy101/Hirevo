@@ -2,6 +2,14 @@
 
 A recruitment app for Android built with Flutter, Firebase Authentication and an ASP.NET Core 8 API backed by SQL Server. Candidates search and save jobs, attach a PDF and track applications. Employers can publish listings and update decisions from the briefcase icon.
 
+## Preview
+
+Onboarding and login, followed by a sample job feed.
+
+<img src="docs/media/05-Home.png" width="170" alt="Home"> <img src="docs/media/01-Welcome.png" width="170" alt="Welcome"> <img src="docs/media/02-Intro.png" width="170" alt="Intro"> <img src="docs/media/03-Intro.png" width="170" alt="Intro"> <img src="docs/media/04-Login.png" width="170" alt="Login">
+
+[Watch the demo](docs/media/Hirevo.mp4)
+
 ## Local setup
 
 1. Enable email/password authentication in Firebase. Register Android package `com.example.job_finder_app` and put its google-services.json in android/app. Keep that file local.
