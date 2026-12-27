@@ -11,10 +11,8 @@ class ApplicationModel {
   final String email;
   final String coverLetter;
 
-  // PDF file selected by the user
   final File cvFile;
 
-  // URL returned by backend after uploading the PDF
   final String? cvUrl;
 
   final String? linkedInUrl;

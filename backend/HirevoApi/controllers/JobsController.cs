@@ -16,7 +16,6 @@ public class JobsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/jobs
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Job>>> GetJobs()
     {
@@ -27,7 +26,6 @@ public class JobsController : ControllerBase
         return Ok(jobs);
     }
 
-    // GET: api/jobs/search
     [HttpGet("search")]
     public async Task<ActionResult<IEnumerable<Job>>> SearchJobs(
         [FromQuery] string? query,
@@ -77,7 +75,6 @@ public class JobsController : ControllerBase
         return Ok(result);
     }
 
-    // GET: api/jobs/{id}
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Job>> GetJobById(int id)
     {
@@ -91,7 +88,6 @@ public class JobsController : ControllerBase
         return Ok(job);
     }
 
-    // POST: api/jobs
     [HttpPost]
     [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Company")]
     public async Task<ActionResult<Job>> CreateJob(Job job)

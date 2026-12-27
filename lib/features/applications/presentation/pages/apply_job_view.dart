@@ -476,9 +476,6 @@ class _ApplyJobViewState extends State<ApplyJobView> {
 
                   const SizedBox(height: 16),
 
-                  // =========================
-                  // CV PDF
-                  // =========================
                   Text(
                     'CV (PDF)',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
